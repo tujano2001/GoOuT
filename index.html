@@ -21,6 +21,7 @@
 
 .tb-t{font-size:15px;font-weight:700;flex:1;color:#c8deff}
 .tb-c{font-size:11px;color:rgba(200,220,255,.4)}
+#s3 .tb-c{display:none}
 
 /* S0 */
 #s0{background:linear-gradient(175deg,#0e1f3c 0%,#091628 45%,#102030 100%)}
@@ -273,6 +274,19 @@
 .mini-map{position:relative;height:84px;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid rgba(74,144,212,.25);margin-bottom:10px}
 .mini-map svg{display:block}
 .mm-addr{position:absolute;left:8px;right:auto;max-width:calc(100% - 16px);bottom:8px;font-size:11px;font-weight:700;color:#e8f5ff;background:rgba(10,22,40,.85);border-radius:9px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* === NOWE: MOJE BILETY I PLANY (WF-20) === */
+.pl-item{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:14px;margin-bottom:8px;cursor:pointer;background:#162b50;border:2px solid rgba(74,144,212,.2)}
+.pl-item.tix{border-color:rgba(255,140,0,.45)}
+.pl-date{width:44px;flex-shrink:0;text-align:center;border-radius:10px;padding:5px 0;background:rgba(74,144,212,.18)}
+.pl-day{font-size:18px;font-weight:800;color:#e8f5ff;line-height:1.1}
+.pl-wd{font-size:9px;font-weight:800;text-transform:uppercase;color:rgba(200,220,255,.5)}
+.pl-t{font-size:12.5px;font-weight:700;color:#e8f5ff;line-height:1.3}
+.pl-m{font-size:10px;font-weight:600;color:rgba(200,220,255,.45);margin-top:2px}
+.pl-b{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:800;border-radius:8px;padding:2px 8px}
+.pl-b.tix{color:#fb923c;border:1.5px solid rgba(251,146,60,.5)}
+.pl-b.obs{color:#5eead4;border:1.5px solid rgba(20,184,166,.5)}
+.pl-empty{text-align:center;font-size:12px;line-height:1.6;font-weight:600;color:rgba(200,220,255,.55);padding:30px 10px}
+.tkt-off{margin-top:10px;font-size:10.5px;font-weight:800;text-align:center;color:#5eead4;background:rgba(20,184,166,.12);border:1.5px solid rgba(20,184,166,.4);border-radius:9px;padding:6px 8px}
 /* === NOWE: WYSZUKIWANIE (WF-04) === */
 .srch-wrap{position:relative;padding:10px 14px 2px;flex-shrink:0}
 .srch{width:100%;box-sizing:border-box;padding:11px 28px 11px 36px;border-radius:12px;border:2px solid rgba(74,144,212,.3);background:#162b50;color:#e8f5ff;font-size:13px;font-weight:600;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
@@ -384,10 +398,16 @@ body{margin:0;min-height:100vh;background:#060d1a}
   <div class="int-foot"><button class="btn-cta" id="nt-main" onclick="notifMain()">Włącz powiadomienia</button><button class="link-skip" id="nt-later" onclick="notifLater()">Nie teraz</button></div>
   <div class="sys-ov hidden" id="sys-ov"><div class="sys-box"><div class="sys-t">„GoOuT” chce wysyłać Ci powiadomienia</div><div class="sys-s">Powiadomienia mogą zawierać alerty, dźwięki i plakietki. Można je skonfigurować w Ustawieniach.</div><div class="sys-btns"><button onclick="sysAnswer(false)">Nie pozwalaj</button><button onclick="sysAnswer(true)">Pozwól</button></div></div></div>
 </div>
+<!-- sT: MOJE BILETY I PLANY (WF-20) -->
+<div class="screen off-r" id="sT">
+  <div class="sb"><span class="st">9:41</span><span class="st">▲▲▲ 🔋</span></div>
+  <div class="topbar"><button class="bk" onclick="go('s3')">← Wróć</button><div class="tb-t">Moje bilety i plany</div></div>
+  <div class="int-body" id="plans-body"></div>
+</div>
 <!-- S3 -->
 <div class="screen off-r" id="s3">
   <div class="sb"><span class="st">9:41</span><span class="st">▲▲▲ 🔋</span></div>
-  <div class="topbar"><button class="bk" onclick="go('s2')">← Wróć</button><div class="tb-t" id="city-title">Gdańsk</div><div id="obs-pill" class="obs-pill hidden">◉ <span id="obs-pill-n">0</span> obs.</div><div class="tb-c" id="ev-count"></div><div class="tb-ico" title="Powiadomienia" onclick="openNotif(false)">🔔<span class="dot hidden" id="bell-dot"></span></div></div>
+  <div class="topbar"><button class="bk" onclick="go('s2')">← Wróć</button><div class="tb-t" id="city-title">Gdańsk</div><div id="obs-pill" class="obs-pill hidden">◉ <span id="obs-pill-n">0</span> obs.</div><div class="tb-c" id="ev-count"></div><div class="tb-ico" title="Moje bilety i plany" onclick="openPlans()">🎟️<span class="dot hidden" id="tix-dot"></span></div><div class="tb-ico" title="Powiadomienia" onclick="openNotif(false)">🔔<span class="dot hidden" id="bell-dot"></span></div></div>
   <div class="srch-wrap"><span class="srch-ico">🔍</span><input id="srch" class="srch" type="search" autocomplete="off" placeholder="Szukaj wydarzeń, artystów, miejsc" oninput="onSearch(this.value)"><button class="srch-x hidden" id="srch-x" onclick="clearSearch()" aria-label="Wyczyść">✕</button></div>
 <div class="ev-list" id="ev-list"></div>
   <div class="toast hidden" id="toast"></div>
@@ -464,7 +484,7 @@ body{margin:0;min-height:100vh;background:#060d1a}
 <div class="screen off-r" id="s7">
   <div class="sb"><span class="st">9:41</span><span class="st">▲▲▲ 🔋</span></div>
   <div class="topbar"><button class="bk" onclick="go('s4')">← Wróć</button><div class="tb-t">Twój bilet</div></div>
-  <div class="ticket-body"><div class="ticket-card"><div class="tkt-ev" id="qt-event"></div><div class="tkt-dt" id="qt-date"></div><div class="tkt-div"></div><div class="qr-wrap"><div class="qr-box"><canvas id="qr-canvas" width="120" height="120"></canvas></div></div><div class="tkt-div"></div><div class="tkt-row"><span class="tkt-lbl">Bilety</span><span class="tkt-val" id="qt-tickets"></span></div><div class="tkt-row"><span class="tkt-lbl">Zapłacono</span><span class="tkt-val" id="qt-total" style="color:#34d399"></span></div><div class="tkt-num" id="qt-num">GoOuT-———</div></div><button class="tkt-back" onclick="go('s4')">← Wróć do wydarzenia</button></div>
+  <div class="ticket-body"><div class="ticket-card"><div class="tkt-ev" id="qt-event"></div><div class="tkt-dt" id="qt-date"></div><div class="tkt-div"></div><div class="qr-wrap"><div class="qr-box"><canvas id="qr-canvas" width="120" height="120"></canvas></div></div><div class="tkt-div"></div><div class="tkt-row"><span class="tkt-lbl">Bilety</span><span class="tkt-val" id="qt-tickets"></span></div><div class="tkt-row"><span class="tkt-lbl">Zapłacono</span><span class="tkt-val" id="qt-total" style="color:#34d399"></span></div><div class="tkt-num" id="qt-num">GoOuT-———</div><div class="tkt-off">✓ Zapisany w telefonie · działa offline</div></div><button class="tkt-back" onclick="go('s4')">← Wróć do wydarzenia</button></div>
 </div>
 </div></div>
 
@@ -477,7 +497,7 @@ const fallback=c=>[{t:`Festiwal Kulturalny ${c}`,cat:'Imprezy plenerowe',day:15,
 const intCatMap={'Muzyka':['Koncerty i muzyka','Imprezy plenerowe'],'Sztuka i design':['Kultura i sztuka','Targi i wystawy'],'Sport':['Sport i rekreacja'],'Historia i kultura':['Kultura i sztuka','Targi i wystawy'],'Kuchnia i wino':['Gastronomia'],'Technologia':['Warsztaty i kursy'],'Natura i outdoor':['Sport i rekreacja','Imprezy plenerowe'],'Fotografia':['Warsztaty i kursy','Kultura i sztuka'],'Taniec':['Imprezy plenerowe','Koncerty i muzyka'],'Fitness':['Sport i rekreacja'],'Literatura':['Kultura i sztuka','Warsztaty i kursy'],'Podróże':['Imprezy plenerowe']};
 const descT={'Imprezy plenerowe':e=>`Wyjątkowe wydarzenie plenerowe w samym sercu ${e.venue}. Dołącz do setek uczestników i poczuj niepowtarzalną atmosferę. To jedno z najważniejszych wydarzeń sezonu przyciągające zarówno locals jak i turystów z całego kraju. Zapewnij sobie miejsce już teraz!`,'Koncerty i muzyka':e=>`Niezapomniany wieczór z muzyką na żywo w legendarnym ${e.venue}. Artyści przygotowali wyjątkowy program — premierowe utwory i specjalne gościnne występy. Emocje gwarantowane od pierwszej do ostatniej nuty.`,'Sport i rekreacja':e=>`Daj się wciągnąć sportowej rywalizacji w ${e.venue}! Otwarte dla uczestników o różnym poziomie zaawansowania. Trasa wiedzie przez najpiękniejsze zakątki okolicy. Gwarantujemy dopingujący tłum i profesjonalną obsługę.`,'Kultura i sztuka':e=>`Odkryj niepowtarzalne oblicze współczesnej sztuki w ${e.venue}. Artyści z Polski i zagranicy prezentują najnowsze prace. Wernisaż to jedyna okazja by poznać twórców osobiście i usłyszeć historię każdego dzieła.`,'Targi i wystawy':e=>`${e.venue} staje się centrum wymiany doświadczeń. Setki wystawców z całej Polski. Znajdź coś wyjątkowego, nawiąż kontakty i zainspiraj się najlepszymi trendami branży.`,'Gastronomia':e=>`Uczta dla zmysłów w ${e.venue}! Smaki z całego kraju i świata czekają na odkrycie. Najlepsi szefowie kuchni i lokalni producenci w jednym miejscu. Nie zapomnij przyjść głodny.`,'Kino i teatr':e=>`Wyjątkowe widowisko w ${e.venue}. Znakomita obsada, imponująca scenografia i mistrzowska reżyseria gwarantują niezapomniane przeżycia. Spektakl grany tylko kilka tygodni — rezerwuj bilety z wyprzedzeniem.`,'Warsztaty i kursy':e=>`Praktyczne warsztaty w ${e.venue} prowadzone przez uznanych ekspertów. Zdobądź nowe umiejętności przydatne w codziennym życiu. Liczba miejsc ograniczona — grupy maksymalnie 15-osobowe.`};
 const dn=['Nd','Pn','Wt','Śr','Cz','Pt','So'],mnS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'],mnF=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
-let cur='s0';const order=['s0','s1','s2','sI','sN','s3','s4','s5','s6','s7'];
+let cur='s0';const order=['s0','s1','s2','sI','sN','s3','sT','s4','s5','s6','s7'];
 let currentEvents=[],displayedEvs=[],currentEv=null,activeSort=0,selDays=new Set(),selCats=new Set(),selInts=new Set(),priceMode='all',minP=0,maxP=150,calY=2025,calM=4;
 let profile=new Set(),profileDone=false,onboarding=false,curCity='Gdańsk',homeView=true,lastFiltered=[];
 let notif={on:false,cats:new Set(),freq:'daily',remind:true,changes:true};
@@ -572,7 +592,19 @@ function toggleOpt(k){notif[k]=!notif[k];renderNotif();}
 function notifMain(){if(notif.on){go('s3');toast('Zapisano ustawienia powiadomień');}else document.getElementById('sys-ov').classList.remove('hidden');}
 function notifLater(){if(notif.on){notif.on=false;go('s3');toast('Powiadomienia wyłączone');}else go('s3');}
 function sysAnswer(ok){document.getElementById('sys-ov').classList.add('hidden');notif.on=ok;go('s3');toast(ok?'🔔 Powiadomienia włączone':'Możesz je włączyć później ikoną 🔔');}
-function updateBell(){document.getElementById('bell-dot').classList.toggle('hidden',!notif.on);}
+function updateBell(){updTixDot();document.getElementById('bell-dot').classList.toggle('hidden',!notif.on);}
+
+function openPlans(){const evs=currentEvents.filter(e=>ticketsBought.has(e.t)||obserwowane.has(e.t)).sort((a,b)=>a.day-b.day||a.time.localeCompare(b.time));
+ const b=document.getElementById('plans-body');
+ if(!evs.length){b.innerHTML='<div class="pl-empty">🎟️<br>Nie masz jeszcze biletów ani zapisanych wydarzeń.<br>Kup bilet lub dotknij „Obserwuj” na karcie wydarzenia.</div>';go('sT');return;}
+ plansList=evs;
+ b.innerHTML='<div class="flt-sl">Najbliższe wydarzenia</div>'+evs.map((e,k)=>{const tix=ticketsBought.get(e.t);const dt=new Date(2025,4,e.day);
+  const n=tix?(tix.normal+tix.ulgowy+tix.student):0;
+  return `<div class="pl-item${tix?' tix':''}" onclick="openFromPlans(${k})"><div class="pl-date"><div class="pl-day">${e.day}</div><div class="pl-wd">${dn[dt.getDay()]}</div></div><div><div class="pl-t">${escH(e.t)}</div><div class="pl-m">${e.time} · ${escH(e.venue)}</div>${tix?`<span class="pl-b tix">🎟 ${n} ${n===1?'bilet':(n<5?'bilety':'biletów')} · kod QR</span> `:''}${obserwowane.has(e.t)?`<span class="pl-b obs">◉ Obserwujesz</span>`:''}</div></div>`;}).join('');
+ go('sT');}
+let plansList=[];
+function openFromPlans(k){const t=plansList[k].t;displayedEvs=sortObs(currentEvents);const i=displayedEvs.findIndex(e=>e.t===t);if(i<0)return;const tix=ticketsBought.has(t);showEv(i);if(tix)setTimeout(handleTicketAction,60);}
+function updTixDot(){const d=document.getElementById('tix-dot');if(d)d.classList.toggle('hidden',!ticketsBought.size);}
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add('hidden'),300);},2200);updateBell();}
 renderCal();
 </script>
