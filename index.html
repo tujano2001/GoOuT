@@ -269,6 +269,14 @@
 .toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:45;background:#14b8a6;color:#04201c;font-size:12px;font-weight:800;padding:9px 16px;border-radius:20px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:opacity .3s}
 .tb-ico{width:32px;height:32px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;background:#1e5aaa;border:2px solid #60a0e0;position:relative}
 .tb-ico .dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#34d399;border:2px solid #152845}
+/* === NOWE: WYSZUKIWANIE (WF-04) === */
+.srch-wrap{position:relative;padding:10px 14px 2px;flex-shrink:0}
+.srch{width:100%;box-sizing:border-box;padding:11px 28px 11px 36px;border-radius:12px;border:2px solid rgba(74,144,212,.3);background:#162b50;color:#e8f5ff;font-size:13px;font-weight:600;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+.srch::placeholder{color:rgba(200,220,255,.4)}
+.srch:focus{border-color:rgba(20,184,166,.7)}
+.srch::-webkit-search-cancel-button{display:none}
+.srch-ico{position:absolute;left:27px;top:50%;transform:translateY(-35%);font-size:13px;opacity:.7;pointer-events:none}
+.srch-x{position:absolute;right:24px;top:50%;transform:translateY(-35%);width:24px;height:24px;border-radius:50%;border:none;background:rgba(74,144,212,.35);color:#e8f5ff;font-size:11px;font-weight:800;cursor:pointer}
 /* === NOWE: POLECANE / POPULARNE (WF-08) === */
 .rec-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 7px}
 .rec-t{font-size:13px;font-weight:800;color:#e8f5ff}
@@ -376,7 +384,8 @@ body{margin:0;min-height:100vh;background:#060d1a}
 <div class="screen off-r" id="s3">
   <div class="sb"><span class="st">9:41</span><span class="st">▲▲▲ 🔋</span></div>
   <div class="topbar"><button class="bk" onclick="go('s2')">← Wróć</button><div class="tb-t" id="city-title">Gdańsk</div><div id="obs-pill" class="obs-pill hidden">◉ <span id="obs-pill-n">0</span> obs.</div><div class="tb-c" id="ev-count"></div><div class="tb-ico" title="Powiadomienia" onclick="openNotif(false)">🔔<span class="dot hidden" id="bell-dot"></span></div></div>
-  <div class="ev-list" id="ev-list"></div>
+  <div class="srch-wrap"><span class="srch-ico">🔍</span><input id="srch" class="srch" type="search" autocomplete="off" placeholder="Szukaj wydarzeń, artystów, miejsc" oninput="onSearch(this.value)"><button class="srch-x hidden" id="srch-x" onclick="clearSearch()" aria-label="Wyczyść">✕</button></div>
+<div class="ev-list" id="ev-list"></div>
   <div class="toast hidden" id="toast"></div>
   <button class="float-btn" onclick="showFlt()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>Filtruj</button>
   <div class="flt-overlay hidden" id="flt-overlay">
@@ -471,11 +480,11 @@ let obserwowane=new Set(),ticketsBought=new Map(),calSaved=new Set(),tQty={norma
 function go(n){if(n===cur)return;const a=document.getElementById(cur),b=document.getElementById(n);const ci=order.indexOf(cur),ni=order.indexOf(n);if(ni>=ci)a.classList.add('off-l');else a.classList.add('off-r');b.classList.remove('off-r','off-l');cur=n;if(n==='s3')refreshS3();}
 function evDateStr(d){const dt=new Date(2025,4,d);return dn[dt.getDay()]+', '+d+' '+mnS[4]+' 2025';}
 function hasTickets(t){let h=0;for(let c of t)h=(h*31+c.charCodeAt(0))&0x7fffffff;return h%10>2;}
-function setCity(name){curCity=name;document.getElementById('city-title').textContent=name;currentEvents=(evDB[name]||fallback(name)).slice();homeView=true;renderHome();if(!profileDone)openInterests(true);else go('s3');}
+function setCity(name){curCity=name;srchQ='';const si=document.getElementById('srch');if(si){si.value='';document.getElementById('srch-x').classList.add('hidden');}document.getElementById('city-title').textContent=name;currentEvents=(evDB[name]||fallback(name)).slice();homeView=true;renderHome();if(!profileDone)openInterests(true);else go('s3');}
 function sortObs(evs){return evs.slice().sort((a,b)=>(obserwowane.has(b.t)?1:0)-(obserwowane.has(a.t)?1:0));}
-function refreshS3(){if(currentEvents.length){if(homeView)renderHome();else renderEvents(sortObs(lastFiltered));}updateObsPill();updateBell();}
+function refreshS3(){if(currentEvents.length){if(srchQ)onSearch(srchQ);else if(homeView)renderHome();else renderEvents(sortObs(lastFiltered));}updateObsPill();updateBell();}
 function updateObsPill(){const n=currentEvents.filter(e=>obserwowane.has(e.t)).length;document.getElementById('obs-pill').classList.toggle('hidden',n===0);if(n>0)document.getElementById('obs-pill-n').textContent=n;}
-function renderEvents(evs){displayedEvs=evs;document.getElementById('ev-count').textContent=evs.length+' wydarzeń';const list=document.getElementById('ev-list');if(!evs.length){list.innerHTML='<div class="no-results">Brak wydarzeń</div>';return;}list.innerHTML=listHtml(evs);}
+function renderEvents(evs){displayedEvs=evs;document.getElementById('ev-count').textContent=plEvN(evs.length);const list=document.getElementById('ev-list');if(!evs.length){list.innerHTML='<div class="no-results">Brak wydarzeń</div>';return;}list.innerHTML=listHtml(evs);}
 function listHtml(evs,allHdr){const obsEvs=evs.filter(e=>obserwowane.has(e.t)),regEvs=evs.filter(e=>!obserwowane.has(e.t));let h='';if(obsEvs.length){h+=`<div class="ev-sec-hdr">◉ Obserwowane</div><div class="ev-sec-line"></div>`;h+=obsEvs.map(e=>card(e,evs.indexOf(e),true)).join('');if(regEvs.length)h+=`<div class="ev-sec-hdr" style="margin-top:4px">Wszystkie wydarzenia</div><div class="ev-sec-line"></div>`;}else if(allHdr&&regEvs.length)h+=`<div class="ev-sec-hdr" style="margin-top:4px">Wszystkie wydarzenia</div><div class="ev-sec-line"></div>`;h+=regEvs.map(e=>card(e,evs.indexOf(e),false)).join('');return h;}
 function card(e,i,obs){return `<div class="ev-card${obs?' obs-card':''}" onclick="showEv(${i})"><div class="ev-cat">${e.cat}</div><div class="ev-title">${e.t}</div><div class="ev-meta">${evDateStr(e.day)} · ${e.time}</div><div class="ev-foot"><div class="ev-venue">📍 ${e.venue}</div><div class="ev-price${e.p===0?' free':''}">${e.p===0?'Bezpłatne':e.p+' zł'}</div></div></div>`;}
 function showEv(i){currentEv=displayedEvs[i];['nav-ov','share-ov','wip-ov','cal-conf','no-tickets-ov'].forEach(id=>document.getElementById(id).classList.add('hidden'));renderDetail(currentEv);go('s4');}
@@ -506,8 +515,8 @@ function doCalendar(){if(!currentEv)return;calSaved.add(currentEv.t);updateCalBt
 function hideCalConf(){document.getElementById('cal-conf').classList.add('hidden');}
 function showFlt(){document.getElementById('flt-overlay').classList.remove('hidden');}
 function hideFlt(){document.getElementById('flt-overlay').classList.add('hidden');}
-function applyFilters(){let evs=[...currentEvents];if(activeSort===1)evs.sort((a,b)=>a.p-b.p);else if(activeSort===2)evs.sort((a,b)=>b.p-a.p);else if(activeSort===3)evs.sort((a,b)=>a.dist-b.dist);else if(activeSort===4)evs.sort((a,b)=>b.dist-a.dist);if(selDays.size>0)evs=evs.filter(e=>selDays.has(e.day));if(selCats.size>0)evs=evs.filter(e=>selCats.has(e.cat));if(priceMode==='free')evs=evs.filter(e=>e.p===0);else if(priceMode==='range')evs=evs.filter(e=>e.p>=minP&&e.p<=maxP);if(selInts.size>0){const al=new Set();for(const i of selInts)(intCatMap[i]||[]).forEach(c=>al.add(c));evs=evs.filter(e=>al.has(e.cat));}homeView=false;lastFiltered=evs;renderEvents(sortObs(evs));hideFlt();}
-function resetFlt(){activeSort=0;selDays.clear();selCats.clear();selInts.clear();priceMode='all';minP=0;maxP=150;document.querySelectorAll('.sort-opt').forEach((e,i)=>e.classList.toggle('active',i===0));document.querySelectorAll('.chip').forEach(e=>e.classList.remove('sel'));setPrice('all');renderCal();homeView=true;renderHome();}
+function applyFilters(){let evs=[...currentEvents];if(activeSort===1)evs.sort((a,b)=>a.p-b.p);else if(activeSort===2)evs.sort((a,b)=>b.p-a.p);else if(activeSort===3)evs.sort((a,b)=>a.dist-b.dist);else if(activeSort===4)evs.sort((a,b)=>b.dist-a.dist);if(selDays.size>0)evs=evs.filter(e=>selDays.has(e.day));if(selCats.size>0)evs=evs.filter(e=>selCats.has(e.cat));if(priceMode==='free')evs=evs.filter(e=>e.p===0);else if(priceMode==='range')evs=evs.filter(e=>e.p>=minP&&e.p<=maxP);if(selInts.size>0){const al=new Set();for(const i of selInts)(intCatMap[i]||[]).forEach(c=>al.add(c));evs=evs.filter(e=>al.has(e.cat));}homeView=false;lastFiltered=evs;renderEvents(sortObs(evs));if(srchQ)onSearch(srchQ);hideFlt();}
+function resetFlt(){activeSort=0;selDays.clear();selCats.clear();selInts.clear();priceMode='all';minP=0;maxP=150;document.querySelectorAll('.sort-opt').forEach((e,i)=>e.classList.toggle('active',i===0));document.querySelectorAll('.chip').forEach(e=>e.classList.remove('sel'));setPrice('all');renderCal();homeView=true;renderHome();if(srchQ)onSearch(srchQ);}
 function setSort(i,el){activeSort=i;document.querySelectorAll('.sort-opt').forEach(e=>e.classList.remove('active'));el.classList.add('active');}
 function toggleChip(el,type){const val=type==='cat'?el.dataset.cat:el.dataset.int;const set=type==='cat'?selCats:selInts;if(set.has(val)){set.delete(val);el.classList.remove('sel');}else{set.add(val);el.classList.add('sel');}}
 function setPrice(m){priceMode=m;['all','free','range'].forEach(x=>document.getElementById('pt-'+x).classList.toggle('sel',x===m));document.getElementById('range-row').classList.toggle('hidden',m!=='range');}
@@ -519,7 +528,19 @@ function nextMo(){calM++;if(calM>11){calM=0;calY++;}selDays.clear();renderCal();
 function popularity(t){let h=7;for(let c of t)h=(h*37+c.charCodeAt(0))&0x7fffffff;return 40+h%360;}
 function recScore(e){return (profile.has(e.cat)?3:0)+(e.day<=17?1:0)+popularity(e.t)/400;}
 function recCard(e,i,tag,cls){const img=heroPhotos[e.cat]||heroPhotos['Imprezy plenerowe'];return `<div class="rec-card" onclick="showEv(${i})"><div class="rec-img" style="background-image:url('${img}')"><div class="rec-tag ${cls}">${tag}</div></div><div class="rec-in"><div class="rec-title">${e.t}</div><div class="rec-meta">${evDateStr(e.day).split(' 2025')[0]} · ${e.time} · ${e.p===0?'Bezpłatne':e.p+' zł'}</div></div></div>`;}
-function renderHome(){const evs=sortObs(currentEvents);displayedEvs=evs;document.getElementById('ev-count').textContent=evs.length+' wydarzeń';let h=`<div class="rec-hdr"><div class="rec-t">⭐ Polecane dla Ciebie</div><button class="rec-edit" onclick="openInterests(false)">${profile.size?'✎ Zainteresowania':''}</button></div>`;
+let srchQ='';
+function plEvN(n){const d=n%10,t=n%100;return n+' '+(n===1?'wydarzenie':(d>=2&&d<=4&&(t<12||t>14))?'wydarzenia':'wydarzeń');}
+function escH(t){return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function onSearch(v){srchQ=v.trim();document.getElementById('srch-x').classList.toggle('hidden',!srchQ);
+ if(!srchQ){if(homeView)renderHome();else renderEvents(sortObs(lastFiltered));return;}
+ const q=srchQ.toLowerCase();const base=homeView?currentEvents:lastFiltered;
+ const res=sortObs(base.filter(e=>(e.t+' '+e.venue+' '+e.cat).toLowerCase().includes(q)));displayedEvs=res;
+ document.getElementById('ev-count').textContent=plEvN(res.length);
+ let h=`<div class="ev-sec-hdr" style="margin-top:10px">Wyniki dla „${escH(srchQ)}”</div><div class="ev-sec-line"></div>`;
+ h+=res.length?listHtml(res):`<div class="no-results">Brak wyników dla „${escH(srchQ)}”.<br>Spróbuj innej nazwy albo zmień filtry.</div>`;
+ const l=document.getElementById('ev-list');l.innerHTML=h;l.scrollTop=0;}
+function clearSearch(){const i=document.getElementById('srch');i.value='';onSearch('');}
+function renderHome(){const evs=sortObs(currentEvents);displayedEvs=evs;document.getElementById('ev-count').textContent=plEvN(evs.length);let h=`<div class="rec-hdr"><div class="rec-t">⭐ Polecane dla Ciebie</div><button class="rec-edit" onclick="openInterests(false)">${profile.size?'✎ Zainteresowania':''}</button></div>`;
  if(!profile.size){h+=`<div class="rec-empty"><p>Wybierz, co Cię interesuje, a pokażemy wydarzenia dopasowane do Ciebie.</p><button onclick="openInterests(false)">Wybierz zainteresowania</button></div>`;}
  else{const recs=evs.filter(e=>profile.has(e.cat)).sort((a,b)=>recScore(b)-recScore(a)).slice(0,5);
   if(!recs.length)h+=`<div class="rec-empty"><p>W tym mieście nie ma teraz wydarzeń z Twoich kategorii.</p><button onclick="openInterests(false)">Zmień zainteresowania</button></div>`;
